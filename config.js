@@ -4,6 +4,6 @@
 //   url     = "Project URL"
 //   anonKey = clé "publishable" (ou "anon public") (elle est faite pour être publique, la sécurité vient des règles RLS)
 window.HALO_CONFIG = {
-  url: '',
+  url: 'https://sdzgwxfteaeytfantvll.supabase.co',
   anonKey: 'sb_publishable_czT60FArZxGLXBpJtU4mEw_Ay--BB0j'
 };
