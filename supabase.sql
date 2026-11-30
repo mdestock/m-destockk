@@ -101,6 +101,15 @@ drop policy if exists "public signup" on public.clients;
 create policy "public signup" on public.clients for insert to anon
   with check (status = 'En attente' and source = 'inscription');
 
+-- ---------- Droits d'accès (nécessaires sur les nouveaux projets Supabase) ----------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.settings, public.clients, public.services, public.bookings, public.invoices to authenticated;
+grant select on public.admins to authenticated;
+grant select on public.settings, public.services to anon;
+grant insert on public.clients to anon;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
 -- ---------- Temps réel (nouvelles inscriptions visibles instantanément) ----------
 do $$ declare t text; begin
   foreach t in array array['clients','bookings','invoices','services','settings'] loop
