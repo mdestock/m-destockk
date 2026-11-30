@@ -23,8 +23,9 @@
 .activity-row{cursor:pointer}.bar-group{cursor:default}
 body.dark{--ink:#efe6e2;--muted:#a99894;--paper:#1f1a1b;--panel:#2a2224;--line:#3d3133}body.dark .icon-btn,body.dark .soft-btn,body.dark .mini,body.dark .toolbar input,body.dark .field input,body.dark .field select,body.dark .field textarea,body.dark .day{background:#2f2628;color:var(--ink);border-color:var(--line)}body.dark .table td{border-color:#3a2e30}body.dark .table tbody tr:hover td{background:#33292b}body.dark .activity-dot{background:#3a2c2e}body.dark .event{background:#4a2c2c;color:#ffc9c2}body.dark .chart{background:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,#3a2f31 46px)}body.dark .danger{background:#3a2427;border-color:#5a3134;color:#ffb3ab}
 @media(max-width:620px){.grid2{grid-template-columns:1fr}.week-nav .soft-btn{display:inline-block}}
+.gate{position:fixed;inset:0;z-index:40;background:linear-gradient(160deg,#45282d,#21191b 70%);display:none;overflow:auto;padding:28px 16px}.gate.show{display:block}.gate-card{max-width:520px;margin:4vh auto;background:var(--panel);border-radius:20px;padding:30px 30px 24px;box-shadow:0 30px 80px #0006}.gate-card h2{font:500 28px/1.15 Georgia,serif;margin:14px 0 6px}.gate-card .field input,.gate-card .field select,.gate-card .field textarea{width:100%;font-size:16px}.gate-card .primary{width:100%;padding:13px;font-size:15px}.gate-sep{border:0;border-top:1px solid var(--line);margin:22px 0 14px}.linkbtn{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;font-size:12px;text-decoration:underline;padding:4px 0}.gate-ok{background:#e4f2e9;color:#2f6f57;border-radius:12px;padding:16px;margin-top:14px}.gate-err{color:#b8403b;font-size:12px;min-height:16px;margin-top:6px}.hp{position:absolute;left:-5000px}.gate .brand{justify-content:flex-start!important}.gate .brand>div:last-child{display:block!important}@media(max-width:900px){.profile b,.profile small,.sync{display:none}.logout{margin:0}}.sync{font-size:10px;color:#bda9a4;display:block}.logout{margin-left:auto;background:none;border:1px solid #ffffff22;color:#d9c9c4;border-radius:8px;padding:5px 7px;cursor:pointer;font-size:11px}
 </style></head>
-<body><div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">H</div><div><strong>HALO</strong><small>STUDIO OS</small></div></div><div class="workspace">ESPACE DE TRAVAIL<b id="wsName">Studio</b></div><div><div class="nav-label">ESPACE DE TRAVAIL</div><nav class="nav" id="nav"><button class="active" data-page="dashboard"><span class="ico">⌂</span><span>Vue d'ensemble</span></button><button data-page="clients"><span class="ico">♙</span><span>Clients</span></button><button data-page="planning"><span class="ico">▦</span><span>Planning</span></button><button data-page="services"><span class="ico">✳</span><span>Prestations</span></button><button data-page="invoices"><span class="ico">▤</span><span>Facturation</span></button></nav></div><div><div class="nav-label">PRÉFÉRENCES</div><nav class="nav"><button data-page="settings"><span class="ico">⚙</span><span>Paramètres</span></button></nav></div><div class="side-bottom"><div class="profile"><div class="avatar" id="avatar">A</div><div><b id="ownerName">—</b><small id="ownerRole">—</small></div></div></div></aside>
+<body><div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">H</div><div><strong>HALO</strong><small>STUDIO OS</small></div></div><div class="workspace">ESPACE DE TRAVAIL<b id="wsName">Studio</b></div><div><div class="nav-label">ESPACE DE TRAVAIL</div><nav class="nav" id="nav"><button class="active" data-page="dashboard"><span class="ico">⌂</span><span>Vue d'ensemble</span></button><button data-page="clients"><span class="ico">♙</span><span>Clients</span></button><button data-page="planning"><span class="ico">▦</span><span>Planning</span></button><button data-page="services"><span class="ico">✳</span><span>Prestations</span></button><button data-page="invoices"><span class="ico">▤</span><span>Facturation</span></button></nav></div><div><div class="nav-label">PRÉFÉRENCES</div><nav class="nav"><button data-page="settings"><span class="ico">⚙</span><span>Paramètres</span></button></nav></div><div class="side-bottom"><div class="profile"><div class="avatar" id="avatar">A</div><div><b id="ownerName">—</b><small id="ownerRole">—</small><span class="sync" id="syncState"></span></div><button class="logout" id="logoutBtn" onclick="logout()" title="Se déconnecter" hidden>⏻</button></div></div></aside>
 <main class="main"><header class="topbar"><div><div class="eyebrow" id="dateLabel"></div><h1 id="pageTitle"></h1></div><div class="top-actions"><button class="icon-btn" title="Notifications" onclick="showNotifications()">♧ <span id="notifCount"></span></button><button class="soft-btn" onclick="showHelp()">Besoin d'aide ?</button><button class="primary" onclick="quickAdd()">＋ Nouveau</button></div></header>
 
 <section class="section active" id="dashboard"><div class="hero"><div><div class="eyebrow">VOTRE STUDIO · CETTE SEMAINE</div><h2 id="heroTitle"></h2><p id="heroText"></p><button class="primary" onclick="go('planning')">Voir le planning　→</button></div><div class="hero-stat"><div class="ring"><strong id="ringVal">0 %</strong><span>DE CAPACITÉ</span></div><small id="ringTrend"></small></div></div>
@@ -42,9 +43,17 @@ body.dark{--ink:#efe6e2;--muted:#a99894;--paper:#1f1a1b;--panel:#2a2224;--line:#
 
 <section class="section" id="settings"><div class="settings-grid"><div class="card"><div class="card-head"><h3>Profil du studio</h3></div><form id="settingsForm" onsubmit="saveSettings(event)"><div class="field"><label>Nom du studio</label><input name="studioName" required></div><div class="field"><label>Nom affiché dans l'accueil</label><input name="greetName"></div><div class="grid2"><div class="field"><label>Votre nom</label><input name="ownerName"></div><div class="field"><label>Rôle</label><input name="ownerRole"></div></div><div class="field"><label>Adresse e-mail</label><input name="email" type="email"></div><div class="field"><label>Téléphone</label><input name="phone"></div><div class="grid2"><div class="field"><label>Heures ouvertes / semaine</label><input name="weekHours" type="number" min="1" step="1"></div><div class="field"><label>Objectif mensuel (€)</label><input name="monthlyGoal" type="number" min="0" step="10"></div></div><div class="grid2"><div class="field"><label>Préfixe des factures</label><input name="invPrefix"></div><div class="field"><label>Délai de paiement (jours)</label><input name="payDays" type="number" min="0"></div></div><button class="primary" type="submit">Enregistrer les modifications</button></form></div>
 <div><div class="card"><div class="card-head"><h3>Personnalisation</h3></div><div class="switch">Mode sombre <input type="checkbox" id="darkMode" onchange="setPref('dark',this.checked)"></div><div class="switch">Notifications e-mail <input type="checkbox" id="prefMail" onchange="setPref('mail',this.checked)"></div><div class="switch">Rappels de rendez-vous <input type="checkbox" id="prefRemind" onchange="setPref('remind',this.checked)"></div><div class="switch">Résumé hebdomadaire <input type="checkbox" id="prefWeekly" onchange="setPref('weekly',this.checked)"></div><div class="field"><label>Couleur principale</label><select id="prefColor" onchange="setPref('color',this.value)"><option value="coral">Rouge corail</option><option value="sage">Vert sauge</option><option value="night">Bleu nuit</option></select></div></div>
-<div class="card" style="margin-top:14px"><div class="card-head"><h3>Vos données</h3></div><p class="muted" style="font-size:12px;margin-top:-6px">Les données sont enregistrées automatiquement dans ce navigateur. Exportez-les régulièrement pour garder une sauvegarde ou les transférer sur un autre appareil.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="soft-btn" onclick="exportData()">⇩ Exporter (JSON)</button><button class="soft-btn" onclick="exportCSV()">⇩ Factures (CSV)</button><button class="soft-btn" onclick="document.getElementById('importFile').click()">⇧ Importer</button><input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(this)"><button class="danger" onclick="resetData()">Réinitialiser</button></div></div></div></div></section>
+<div class="card" style="margin-top:14px"><div class="card-head"><h3>Vos données</h3></div><p class="muted" style="font-size:12px;margin-top:-6px"><span id="storageNote">Les données sont enregistrées automatiquement dans ce navigateur.</span> Exportez-les régulièrement pour garder une sauvegarde ou les transférer sur un autre appareil.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="soft-btn" onclick="exportData()">⇩ Exporter (JSON)</button><button class="soft-btn" onclick="exportCSV()">⇩ Factures (CSV)</button><button class="soft-btn" onclick="document.getElementById('importFile').click()">⇧ Importer</button><input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(this)"><button class="danger" onclick="resetData()">Réinitialiser</button><button class="soft-btn" id="logoutBtn2" onclick="logout()" hidden>⏻ Se déconnecter</button></div></div></div></div></section>
 </main></div><div class="toast" id="toast"></div>
+<div class="gate" id="gate"><div class="gate-card"><div class="brand" style="padding:0"><div class="brand-mark">H</div><div><strong id="gateStudio">HALO</strong><small style="color:var(--muted)">ESPACE CLIENT</small></div></div>
+<div id="signupBox"><h2>Devenir client</h2><p class="muted" style="font-size:13px;margin:0 0 6px">Laissez vos coordonnées, le studio vous recontacte rapidement.</p>
+<form id="signupForm" onsubmit="publicSignup(event)"><div class="field"><label>Nom et prénom *</label><input name="name" required maxlength="120" autocomplete="name"></div><div class="grid2"><div class="field"><label>E-mail *</label><input name="email" type="email" required maxlength="200" autocomplete="email"></div><div class="field"><label>Téléphone</label><input name="phone" maxlength="40" autocomplete="tel"></div></div><div class="field"><label>Prestation souhaitée</label><select name="project" id="signupService"><option value="">— Je ne sais pas encore —</option></select></div><div class="field"><label>Votre message</label><textarea name="notes" maxlength="2000"></textarea></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="primary" type="submit" id="signupBtn">Envoyer mon inscription</button><div class="gate-err" id="signupErr"></div></form>
+<div class="gate-ok" id="signupOk" hidden><b>Merci, c'est envoyé !</b><br>Le studio a bien reçu votre inscription et vous recontactera très vite.</div></div>
+<hr class="gate-sep"><button class="linkbtn" id="loginToggle" onclick="toggleLogin()">Espace studio · se connecter</button>
+<form id="loginForm" onsubmit="adminLogin(event)" hidden><div class="field"><label>E-mail</label><input name="email" type="email" required autocomplete="username"></div><div class="field"><label>Mot de passe</label><input name="password" type="password" required autocomplete="current-password"></div><button class="primary" type="submit">Se connecter</button><div class="gate-err" id="loginErr"></div></form></div></div>
 <div class="modal-bg" id="modalBg" onmousedown="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
 <script>
 /* ================= STOCKAGE ================= */
 const KEY='halo-studio-os-v1';
@@ -81,7 +90,70 @@ function seed(){
 }
 let DB;
 function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.settings)DB=seed();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){notify('⚠ Impossible d\'enregistrer dans ce navigateur')}}
+function save(){if(CLOUD)return queueSync();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){notify('⚠ Impossible d\'enregistrer dans ce navigateur')}}
+
+/* ================= SUPABASE ================= */
+const CFG=window.HALO_CONFIG||{};
+const CLOUD=!!(CFG.url&&CFG.anonKey&&window.supabase);
+const sb=CLOUD?window.supabase.createClient(CFG.url,CFG.anonKey):null;
+const TABLES=['clients','services','bookings','invoices'];
+const DEFAULT_SETTINGS={studioName:'Mon studio',greetName:'',ownerName:'',ownerRole:'Administrateur',email:'',phone:'',weekHours:30,monthlyGoal:2500,invPrefix:'FA',payDays:30,dark:false,mail:true,remind:true,weekly:false,color:'coral'};
+let SNAP={},syncChain=Promise.resolve(),reloadPending=false;
+const fromRow=r=>{const o={};for(const k in r)o[k]=r[k]===null?'':r[k];return o};
+function toRow(t,o){const r={};for(const k in o)r[k]=o[k]===''?null:o[k];if(t==='clients'){r.source=r.source||'studio';r.createdAt=r.createdAt||iso(today());r.status=r.status||'Actif'}if(t==='services'){r.minutes=+r.minutes||0;r.price=+r.price||0;r.active=!!r.active}if(t==='bookings')r.duration=+r.duration||60;if(t==='invoices')r.amount=+r.amount||0;return r}
+function snapshot(){SNAP={settings:JSON.stringify(DB.settings)};TABLES.forEach(t=>{SNAP[t]=new Map(DB[t].map(x=>[x.id,JSON.stringify(x)]))})}
+function setSync(t){const e=document.getElementById('syncState');if(e)e.textContent=t}
+async function cloudLoad(){
+  const res=await Promise.all([sb.from('settings').select('data').eq('id',1).maybeSingle(),...TABLES.map(t=>sb.from(t).select('*'))]);
+  const err=res.find(r=>r.error);if(err)throw err.error;
+  DB={settings:{...DEFAULT_SETTINGS,...((res[0].data||{}).data||{})}};TABLES.forEach((t,i)=>DB[t]=(res[i+1].data||[]).map(fromRow));
+  snapshot();setSync('● Synchronisé');
+}
+function queueSync(){syncChain=syncChain.then(doSync).catch(()=>{});return syncChain}
+async function doSync(){
+  setSync('○ Enregistrement…');
+  try{
+    const ss=JSON.stringify(DB.settings);
+    if(ss!==SNAP.settings){const{error}=await sb.from('settings').upsert({id:1,data:DB.settings});if(error)throw error}
+    for(const t of TABLES){const prev=SNAP[t]||new Map(),up=DB[t].filter(x=>prev.get(x.id)!==JSON.stringify(x)).map(x=>toRow(t,x));
+      if(up.length){const{error}=await sb.from(t).upsert(up);if(error)throw error}}
+    for(const t of ['invoices','bookings','services','clients']){const ids=new Set(DB[t].map(x=>x.id)),del=[...(SNAP[t]||new Map()).keys()].filter(id=>!ids.has(id));
+      if(del.length){const{error}=await sb.from(t).delete().in('id',del);if(error)throw error}}
+    snapshot();setSync('● Synchronisé');
+  }catch(e){console.error(e);setSync('⚠ Erreur de synchro');notify('⚠ Enregistrement en ligne impossible : '+(e.message||e));try{await cloudLoad();renderAll()}catch(_){}}
+}
+let rtTimer;
+function subscribe(){sb.channel('halo').on('postgres_changes',{event:'*',schema:'public'},p=>{
+  if(p.table==='clients'&&p.eventType==='INSERT'&&p.new&&p.new.source==='inscription'&&!byId('clients',p.new.id))notify('🔔 Nouvelle inscription : '+p.new.name);
+  clearTimeout(rtTimer);rtTimer=setTimeout(liveReload,400)}).subscribe()}
+async function liveReload(){if(document.getElementById('modalBg').classList.contains('show')){reloadPending=true;return}reloadPending=false;await syncChain;try{await cloudLoad();renderAll();fillSettings()}catch(e){console.error(e)}}
+async function isAdmin(){const{data,error}=await sb.rpc('is_admin');return !error&&data===true}
+function showGate(msg){document.getElementById('gate').classList.add('show');
+  sb.from('settings').select('data').eq('id',1).maybeSingle().then(({data})=>{const n=data&&data.data&&data.data.studioName;if(n){document.getElementById('gateStudio').textContent=n.toUpperCase();document.title=n+' — Inscription'}});
+  sb.from('services').select('name,price').eq('active',true).order('name').then(({data})=>{if(data)document.getElementById('signupService').insertAdjacentHTML('beforeend',data.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.price?' · '+eur(x.price):''}</option>`).join(''))});
+  if(location.hash==='#studio')toggleLogin(true);if(msg)document.getElementById('loginErr').textContent=msg}
+function toggleLogin(force){const f=document.getElementById('loginForm'),show=force??f.hidden;f.hidden=!show;if(show)f.email.focus()}
+async function publicSignup(e){e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),err=document.getElementById('signupErr'),btn=document.getElementById('signupBtn');err.textContent='';
+  if(d.website)return;btn.disabled=true;btn.textContent='Envoi…';
+  const{error}=await sb.from('clients').insert({id:uid(),name:d.name.trim(),email:d.email.trim(),phone:d.phone.trim()||null,project:d.project||null,notes:d.notes.trim()||null,status:'En attente',source:'inscription',lastContact:iso(today())});
+  btn.disabled=false;btn.textContent='Envoyer mon inscription';
+  if(error){err.textContent='Envoi impossible, réessayez dans un instant.';console.error(error);return}
+  f.hidden=true;document.getElementById('signupOk').hidden=false}
+async function adminLogin(e){e.preventDefault();const f=e.target,err=document.getElementById('loginErr');err.textContent='Connexion…';
+  const{error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+  if(error){err.textContent='E-mail ou mot de passe incorrect.';return}
+  if(!(await isAdmin())){await sb.auth.signOut();err.textContent='Ce compte n\'a pas accès à l\'espace studio.';return}
+  err.textContent='';document.getElementById('gate').classList.remove('show');await startCloud()}
+async function logout(){if(CLOUD){await syncChain;await sb.auth.signOut()}location.hash='';location.reload()}
+async function startCloud(){setSync('○ Chargement…');try{await cloudLoad()}catch(e){notify('⚠ Chargement impossible : '+(e.message||e));return}document.getElementById('logoutBtn').hidden=false;document.getElementById('logoutBtn2').hidden=false;document.getElementById('storageNote').textContent='Les données sont enregistrées en ligne (Supabase) et partagées entre vos appareils.';startApp();subscribe()}
+function startApp(){fillSettings();renderAll();go('dashboard')}
+async function boot(){
+  if(!CLOUD){load();save();startApp();return}
+  const{data:{session}}=await sb.auth.getSession();
+  if(session&&await isAdmin())return startCloud();
+  if(session)await sb.auth.signOut();
+  showGate();
+}
 const byId=(list,id)=>DB[list].find(x=>x.id===id);
 const clientName=id=>(byId('clients',id)||{}).name||'';
 
@@ -101,7 +173,7 @@ function openModal(title,body,{onSave,onDelete,saveLabel='Enregistrer',deleteLab
   document.getElementById('modalBg').classList.add('show');
   setTimeout(()=>{const i=f.querySelector('input,select,textarea');if(i)i.focus()},50);
 }
-function closeModal(){document.getElementById('modalBg').classList.remove('show')}
+function closeModal(){document.getElementById('modalBg').classList.remove('show');if(reloadPending)setTimeout(liveReload,50)}
 function confirmBox(msg,yes){openModal(msg,'<p class="muted" style="font-size:13px">Cette action est définitive.</p>',{onSave:()=>{yes();},saveLabel:'Oui, supprimer'})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 const F=(label,name,val,type='text',attrs='')=>`<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(val)}" ${attrs}></div>`;
@@ -122,7 +194,7 @@ function editClient(id){
   const stats=id?(()=>{const inv=DB.invoices.filter(i=>i.clientId===id),bk=DB.bookings.filter(b=>b.clientId===id);return `<p class="muted" style="font-size:12px">${bk.length} réservation(s) · ${inv.length} facture(s) · ${eur(inv.filter(i=>i.status==='Payée').reduce((s,i)=>s+ +i.amount,0))} encaissés</p>`})():'';
   openModal(id?'Modifier le client':'Nouveau client',stats+F('Nom du client','name',c.name,'text','required')+`<div class="grid2">${F('E-mail','email',c.email,'email')}${F('Téléphone','phone',c.phone)}</div><div class="grid2">${F('Projet','project',c.project)}${S('Statut','status',c.status,['Actif','En attente','Inactif'])}</div>`+F('Dernier contact','lastContact',c.lastContact,'date')+TA('Notes','notes',c.notes),{
     onSave:d=>{if(id)Object.assign(c,d);else DB.clients.push({id:uid(),createdAt:iso(today()),...d});commit(id?'Client mis à jour':'Client ajouté')},
-    onDelete:id?()=>{DB.clients=DB.clients.filter(x=>x.id!==id);DB.bookings.forEach(b=>{if(b.clientId===id)b.clientId=''});commit('Client supprimé')}:null});
+    onDelete:id?()=>{DB.clients=DB.clients.filter(x=>x.id!==id);DB.bookings.forEach(b=>{if(b.clientId===id)b.clientId=''});DB.invoices.forEach(i=>{if(i.clientId===id)i.clientId=''});commit('Client supprimé')}:null});
 }
 
 /* ================= PLANNING ================= */
@@ -158,7 +230,7 @@ function editService(id){
   const s=id?byId('services',id):{name:'',category:'',durationLabel:'',minutes:60,price:0,active:true};
   openModal(id?'Modifier la prestation':'Nouvelle prestation',F('Nom','name',s.name,'text','required')+`<div class="grid2">${F('Catégorie','category',s.category,'text','list="cats"')}${F('Tarif (€)','price',s.price,'number','min="0" step="0.01"')}</div><datalist id="cats">${[...new Set(DB.services.map(x=>x.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist><div class="grid2">${F('Durée affichée','durationLabel',s.durationLabel,'text','placeholder="ex. 1 h 30, 5 jours"')}${F('Durée au planning (min)','minutes',s.minutes,'number','min="0" step="5"')}</div>`+S('État','active',s.active?'1':'0',[['1','Active'],['0','Inactive']]),{
     onSave:d=>{d.price=+d.price||0;d.minutes=+d.minutes||0;d.active=d.active==='1';if(id)Object.assign(s,d);else DB.services.push({id:uid(),...d});commit(id?'Prestation mise à jour':'Prestation ajoutée')},
-    onDelete:id?()=>{DB.services=DB.services.filter(x=>x.id!==id);commit('Prestation supprimée')}:null});
+    onDelete:id?()=>{DB.services=DB.services.filter(x=>x.id!==id);DB.bookings.forEach(x=>{if(x.serviceId===id)x.serviceId=''});commit('Prestation supprimée')}:null});
 }
 
 /* ================= FACTURATION ================= */
@@ -242,15 +314,15 @@ function download(name,text,type){const a=document.createElement('a');a.href=URL
 function exportData(){download('halo-sauvegarde-'+iso(today())+'.json',JSON.stringify(DB,null,2),'application/json');notify('Sauvegarde téléchargée')}
 function exportCSV(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Référence','Client','Libellé','Date','Échéance','Montant','Statut','Payée le'],...DB.invoices.map(i=>[i.ref,clientName(i.clientId),i.label,i.date,i.dueDate,String(i.amount).replace('.',','),invStatus(i),i.paidDate])];download('halo-factures-'+iso(today())+'.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\n'),'text/csv');notify('Export CSV téléchargé')}
 function importData(input){const file=input.files[0];if(!file)return;file.text().then(t=>{const d=JSON.parse(t);if(!d.settings||!Array.isArray(d.clients))throw 0;DB=d;commit('Données importées');fillSettings()}).catch(()=>notify('Fichier invalide')).finally(()=>input.value='')}
-function resetData(){openModal('Réinitialiser les données ?','<p class="muted" style="font-size:13px">Toutes vos données seront remplacées par les données de démonstration. Pensez à exporter une sauvegarde avant.</p>',{saveLabel:'Réinitialiser',onSave:()=>{DB=seed();commit('Données réinitialisées');fillSettings()}})}
+function resetData(){openModal('Réinitialiser les données ?','<p class="muted" style="font-size:13px">Toutes vos données '+(CLOUD?'<b>en ligne</b> (clients inscrits compris) ':'')+'seront remplacées par les données de démonstration. Pensez à exporter une sauvegarde avant.</p>',{saveLabel:'Réinitialiser',onSave:()=>{DB=seed();commit('Données réinitialisées');fillSettings()}})}
 
 /* ================= DIVERS ================= */
 function quickAdd(){openModal('Que souhaitez-vous créer ?',`<div style="display:grid;gap:8px;margin-top:12px">${[['♙ Un client','editClient()'],['▦ Une réservation','editBooking()'],['✳ Une prestation','editService()'],['▤ Une facture','editInvoice()']].map(([l,fn])=>`<button type="button" class="soft-btn" style="text-align:left" onclick="closeModal();setTimeout(()=>${fn},10)">${l}</button>`).join('')}</div>`)}
 function showNotifications(){const T=iso(today()),late=DB.invoices.filter(i=>invStatus(i)==='En retard'),tb=DB.bookings.filter(b=>b.date===T).sort((a,b)=>a.time.localeCompare(b.time));
   openModal('Notifications',(tb.length?`<p><b>Aujourd'hui</b></p>`+tb.map(b=>`<div class="muted" style="font-size:13px">${esc(b.time)} · ${esc(b.title)}</div>`).join(''):'')+(late.length?`<p><b>Factures en retard</b></p>`+late.map(i=>`<div class="muted" style="font-size:13px">${esc(i.ref)} · ${esc(clientName(i.clientId))} · ${eur(i.amount)} (échue ${fdate(i.dueDate)})</div>`).join(''):'')||'<p class="muted">Aucune nouvelle notification.</p>')}
-function showHelp(){openModal('Comment ça marche ?',`<ul style="padding-left:18px;font-size:13px;line-height:1.7"><li><b>Tout est modifiable</b> : cliquez sur une ligne (client, prestation, facture) ou un créneau du planning pour le modifier ou le supprimer.</li><li><b>Planning</b> : cliquez sur un jour pour réserver ; les flèches changent de semaine.</li><li><b>Facturation</b> : une facture « En attente » passe automatiquement « En retard » après son échéance. Bouton ✓ pour la marquer payée, ⎙ pour l'imprimer en PDF.</li><li><b>Tableau de bord</b> : chiffres calculés en direct depuis vos données. La capacité utilise les heures ouvertes définies dans Paramètres.</li><li><b>Sauvegarde</b> : tout est enregistré automatiquement dans ce navigateur. Exportez en JSON depuis Paramètres pour garder une copie.</li></ul>`)}
+function showHelp(){openModal('Comment ça marche ?',`<ul style="padding-left:18px;font-size:13px;line-height:1.7"><li><b>Tout est modifiable</b> : cliquez sur une ligne (client, prestation, facture) ou un créneau du planning pour le modifier ou le supprimer.</li><li><b>Planning</b> : cliquez sur un jour pour réserver ; les flèches changent de semaine.</li><li><b>Facturation</b> : une facture « En attente » passe automatiquement « En retard » après son échéance. Bouton ✓ pour la marquer payée, ⎙ pour l'imprimer en PDF.</li><li><b>Tableau de bord</b> : chiffres calculés en direct depuis vos données. La capacité utilise les heures ouvertes définies dans Paramètres.</li><li><b>Sauvegarde</b> : ${CLOUD?'tout est enregistré en ligne (Supabase) et partagé entre vos appareils. Les inscriptions du formulaire public arrivent en direct dans Clients, avec le statut « En attente ».':'tout est enregistré automatiquement dans ce navigateur. Exportez en JSON depuis Paramètres pour garder une copie.'}</li></ul>`)}
 function commit(msg){save();renderAll();if(msg)notify(msg)}
 function renderAll(){applyPrefs();renderDashboard();renderClients();renderPlanning();renderServices();renderInvoices();const a=document.querySelector('.section.active');if(a&&a.id==='dashboard')document.getElementById('pageTitle').textContent=greeting()}
 document.getElementById('dateLabel').textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'}).format(new Date()).toUpperCase();
-load();save();fillSettings();renderAll();go('dashboard');
+boot();
 </script></body></html>
